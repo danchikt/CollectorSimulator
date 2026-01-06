@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор Коллекционера</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <header>
+            <h1><i class="fas fa-gem"></i> Коллекционер</h1>
+            <div class="stats">
+                <div class="coins">
+                    <i class="fas fa-coins"></i>
+                    <span id="coins">1000</span>
+                </div>
+                <div class="level">
+                    Уровень: <span id="level">1</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Главное меню -->
+        <div class="screen active" id="mainScreen">
+            <h2>Главное меню</h2>
+            <button class="btn-menu" onclick="showScreen('cases')">
+                <i class="fas fa-box-open"></i> Открыть кейсы
+            </button>
+            <button class="btn-menu" onclick="showScreen('collection')">
+                <i class="fas fa-book"></i> Моя коллекция
+            </button>
+            <button class="btn-menu" onclick="showScreen('earn')">
+                <i class="fas fa-coins"></i> Заработать монеты
+            </button>
+            <button class="btn-menu" onclick="showScreen('settings')">
+                <i class="fas fa-cog"></i> Настройки
+            </button>
+        </div>
+
+        <!-- Кейсы -->
+        <div class="screen" id="casesScreen">
+            <h2>Выберите кейс</h2>
+            <div class="back-btn" onclick="showScreen('main')">
+                <i class="fas fa-arrow-left"></i> Назад
+            </div>
+            
+            <div class="cases-grid">
+                <div class="case-card" data-case="1" onclick="selectCase(1)">
+                    <div class="case-icon common">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h3>Обычный кейс</h3>
+                    <p class="price">100 <i class="fas fa-coins"></i></p>
+                    <p class="chance">Обычные предметы</p>
+                </div>
+                
+                <div class="case-card" data-case="2" onclick="selectCase(2)">
+                    <div class="case-icon rare">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h3>Редкий кейс</h3>
+                    <p class="price">500 <i class="fas fa-coins"></i></p>
+                    <p class="chance">Шанс на эпическое</p>
+                </div>
+                
+                <div class="case-card" data-case="3" onclick="selectCase(3)">
+                    <div class="case-icon epic">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3>Легендарный кейс</h3>
+                    <p class="price">2000 <i class="fas fa-coins"></i></p>
+                    <p class="chance">Высокий шанс на легендарное</p>
+                </div>
+            </div>
+            
+            <div class="open-area">
+                <button id="openBtn" class="btn-open" onclick="openCase()" disabled>
+                    <i class="fas fa-lock"></i> Выберите кейс
+                </button>
+                
+                <div class="result" id="result"></div>
+            </div>
+        </div>
+
+        <!-- Коллекция -->
+        <div class="screen" id="collectionScreen">
+            <h2>Моя коллекция</h2>
+            <div class="back-btn" onclick="showScreen('main')">
+                <i class="fas fa-arrow-left"></i> Назад
+            </div>
+            
+            <div class="progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p>Собрано: <span id="collected">0</span>/45</p>
+            </div>
+            
+            <div class="collection-grid" id="collectionGrid"></div>
+        </div>
+
+        <!-- Заработок -->
+        <div class="screen" id="earnScreen">
+            <h2><i class="fas fa-coins"></i> Заработать монеты</h2>
+            <div class="back-btn" onclick="showScreen('main')">
+                <i class="fas fa-arrow-left"></i> Назад
+            </div>
+            
+            <div class="earn-options">
+                <div class="earn-card" onclick="claimDailyBonus()">
+                    <div class="earn-icon daily">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <h3>Ежедневный бонус</h3>
+                    <p>Получите <strong id="dailyAmount">500</strong> монет</p>
+                    <div class="cooldown" id="dailyCooldown"></div>
+                </div>
+                
+                <div class="earn-card" onclick="clickCoin()">
+                    <div class="earn-icon clicker">
+                        <i class="fas fa-mouse-pointer"></i>
+                    </div>
+                    <h3>Кликер</h3>
+                    <p>Нажмите для получения 10 монет</p>
+                    <div class="click-counter">
+                        <span id="clickCount">0</span> кликов
+                    </div>
+                </div>
+                
+                <div class="earn-card" onclick="watchAd()">
+                    <div class="earn-icon ad">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Посмотреть видео</h3>
+                    <p>+250 монет за просмотр</p>
+                    <div class="cooldown" id="adCooldown"></div>
+                </div>
+                
+                <div class="earn-card" onclick="claimOfflineIncome()">
+                    <div class="earn-icon offline">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Оффлайн доход</h3>
+                    <p id="offlineReward">Забрать: 0 монет</p>
+                    <small>Доход накапливается, пока вы не в игре</small>
+                </div>
+            </div>
+            
+            <div class="earn-stats">
+                <h3>Статистика заработка</h3>
+                <div class="stats-grid">
+                    <div>Всего заработано: <span id="totalEarned">0</span></div>
+                    <div>Кликов: <span id="totalClicks">0</span></div>
+                    <div>Дней подряд: <span id="streakDays">0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Настройки -->
+        <div class="screen" id="settingsScreen">
+            <h2><i class="fas fa-cog"></i> Настройки</h2>
+            <div class="back-btn" onclick="showScreen('main')">
+                <i class="fas fa-arrow-left"></i> Назад
+            </div>
+            
+            <div class="settings-container">
+                <div class="setting-item">
+                    <label>Язык / Language</label>
+                    <select id="languageSelect" onchange="changeLanguage(this.value)">
+                        <option value="ru">Русский</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Звуки</label>
+                    <label class="switch">
+                        <input type="checkbox" id="soundToggle" checked onchange="toggleSound(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Тёмная тема</label>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle" onchange="toggleTheme(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <label>Авто-сохранение</label>
+                    <label class="switch">
+                        <input type="checkbox" id="autosaveToggle" checked onchange="toggleAutosave(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <button class="btn-danger" onclick="resetGame()">
+                    <i class="fas fa-trash"></i> Сбросить прогресс
+                </button>
+                
+                <button class="btn-info" onclick="exportSave()">
+                    <i class="fas fa-download"></i> Экспорт сохранения
+                </button>
+                
+                <div class="game-info">
+                    <p>Версия: 1.2.0</p>
+                    <p>Предметов: <span id="totalItems">45</span></p>
+                    <p>Время игры: <span id="playTime">0ч 0м</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
